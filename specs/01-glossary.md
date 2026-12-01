@@ -4,7 +4,7 @@
 > Notation: `X[i]` = value of X on bar index `i` of the stated timeframe. `i = 1` is the last **closed** bar.
 > Bar `0` (still forming) is never used (P3).
 
-**Version:** 0.1.0 (Draft)
+**Version:** 0.2.0 (Draft)
 **Date:** 2026-12-01
 
 ---
@@ -16,7 +16,8 @@
 | `O[i]`, `H[i]`, `L[i]`, `C[i]` | Open, High, Low, Close of bar `i` |
 | Bullish bar | `C[i] > O[i]` |
 | Bearish bar | `C[i] < O[i]` |
-| Price distance | An absolute difference in quote price (e.g., `0.30` on XAUUSD = $0.30). Used for SL, TP, and spread (Constitution R2a, D2) |
+| Price distance | An absolute difference in quote price (e.g., `1.00` on XAUUSD = $1.00). Used for SL, TP, and spread (Constitution R2a, D2) |
+| Pip (XAUUSD, owner's convention) | `0.10` price distance. So 100 pips = `10.00` (e.g., 4310 → 4320). Pips are only used in conversation; every input is a price distance |
 | Spread | `Ask − Bid` at the moment of the order check, as a price distance |
 
 ## 2. Indicators
@@ -32,39 +33,36 @@ All indicators are calculated on the timeframe where they are used (M15 or M5). 
 | `MA10H[i]` | `iMA(sym, tf, 10, 0, MODE_LWMA, PRICE_HIGH)` | MA10 High |
 | `MA5L[i]` | `iMA(sym, tf, 5, 0, MODE_LWMA, PRICE_LOW)` | MA5 Low |
 | `MA10L[i]` | `iMA(sym, tf, 10, 0, MODE_LWMA, PRICE_LOW)` | MA10 Low |
-| `EMA50[i]` | `iMA(sym, tf, 50, 0, MODE_EMA, PRICE_CLOSE)` | **[PROPOSED]** price source = close. Not used by any v1 rule yet (see Q6) |
+| `EMA50[i]` | `iMA(sym, tf, 50, 0, MODE_EMA, PRICE_CLOSE)` | Calculated and logged, but **not used by any v1 rule** |
 
 Helper values:
 
 | Term | Definition |
 |---|---|
-| `MAH_top[i]` | `max(MA5H[i], MA10H[i])`: the higher of the two MA High lines |
-| `MAL_bot[i]` | `min(MA5L[i], MA10L[i])`: the lower of the two MA Low lines |
+| `MAH_top[i]` | `max(MA5H[i], MA10H[i])`: the outer (higher) MA High line |
+| `MAL_bot[i]` | `min(MA5L[i], MA10L[i])`: the outer (lower) MA Low line |
 
 ## 3. Pattern Building Blocks
-
-The owner's source rules (D6) are quoted first. The exact definitions after them are **[PROPOSED]**
-and must be confirmed. Each one points to a question in §4.
 
 ### 3.1 CSAK (Candle Sukses Arah Kuat)
 
 > Source: "BREAK MA5/10 HIGH AND BREAK MID BB" (buy) / "BREAK MA5/10 LOW AND BREAK MID BB" (sell)
 
 **CSAK_BUY on bar i** when all of these are true:
-1. `C[i] > MAH_top[i]`: closes above both MA5 High and MA10 High *(Q1, Q2)*
+1. `C[i] > MAH_top[i]`: closes above both MA5 High and MA10 High
 2. `C[i] > BB_Mid[i]`: closes above Mid BB
-3. `O[i] < BB_Mid[i]`: the bar crosses Mid BB, so it opened below it *(Q3)*
-4. `C[i] < BB_Top[i]`: does not close above Top BB (otherwise the bar is a CSM) *(Q4)*
+3. `O[i] < BB_Mid[i]`: the bar crosses Mid BB, so it opened below it *(Q3, still unconfirmed)*
+4. `C[i] <= BB_Top[i]`: does not close above Top BB (otherwise the bar is a CSM)
 
 **CSAK_SELL on bar i** is the mirror image:
 1. `C[i] < MAL_bot[i]`
 2. `C[i] < BB_Mid[i]`
 3. `O[i] > BB_Mid[i]`
-4. `C[i] > BB_Low[i]`
+4. `C[i] >= BB_Low[i]`
 
 ### 3.2 CSM (Candle Sukses Momentum)
 
-> Source: "BREAK MA5/10 HIGH AND BREAK UPPER BB" (buy) / "BREAK MA5/10 LOW AND BREAK ~~UPPER~~ **LOWER** BB" (sell, see Q5)
+> Source: "BREAK MA5/10 HIGH AND BREAK UPPER BB" (buy) / "BREAK MA5/10 LOW AND BREAK LOWER BB" (sell)
 
 **CSM_BUY on bar i**:
 1. `C[i] > MAH_top[i]`
@@ -74,29 +72,37 @@ and must be confirmed. Each one points to a question in §4.
 1. `C[i] < MAL_bot[i]`
 2. `C[i] < BB_Low[i]`: closes outside Low BB
 
+A bar is never both CSAK and CSM: when it meets both sets of conditions, it is a **CSM** (Decision G4).
+
 ### 3.3 Rejection
 
 > Source: "REJECTED MA5/10 LOW" (buy) / "REJECTED MA5/10 HIGH" (sell)
 
-**REJECT_LOW on bar i** (buy side): price tests the MA Low zone and is pushed back up.
-1. `L[i] <= MAL_bot[i]`: the wick touches or pierces the MA5/10 Low zone *(Q7)*
-2. `C[i] > MAL_bot[i]`: but the bar closes back above it *(Q7)*
+**REJECT_LOW on bar i** (buy side):
+1. `L[i] <= MAL_bot[i]`: the wick touches or pierces the outer MA Low line
+2. `C[i] > MAL_bot[i]`: the bar closes back inside, above the outer MA Low line
 
-**REJECT_HIGH on bar i** (sell side) is the mirror image:
+**REJECT_HIGH on bar i** (sell side):
 1. `H[i] >= MAH_top[i]`
 2. `C[i] < MAH_top[i]`
 
-Pattern definitions that combine these blocks (Reentry M15 + M5 confirmation) live in
+Patterns that combine these blocks (Reentry M15 + M5 confirmation) are defined in
 `02-patterns/reentry.md`.
 
-## 4. Open Questions (answer before `02-patterns/reentry.md`)
+## 4. Decisions
 
-| ID | Question | Proposed default |
+| ID | Decision | Source |
 |---|---|---|
-| Q1 | Does "break" mean **close** beyond the line, or is a wick enough? | Close (body) beyond the line |
-| Q2 | "MA5/10": must the bar break **both** MA5 and MA10, or just one? | Both |
-| Q3 | Must CSAK actually cross Mid BB in that bar (open on one side, close on the other), or is closing beyond it enough? | Must cross within the bar |
-| Q4 | If a bar meets both the CSAK and CSM conditions, which one is it? | CSM (CSAK requires a close inside the BB) |
-| Q5 | Your CSM sell rule says "BREAK MA5/10 LOW AND BREAK **UPPER** BB". I assume you meant **LOWER** BB. Correct? | Lower BB |
-| Q6 | EMA50: what role does it play in v1 (trend filter?), and which price does it use? | Close; not used in v1 |
-| Q7 | Rejection: does the wick need to touch the **lower** MA Low line (`min`) or just **any** of MA5L/MA10L? Must the bar close above both lines? | Wick `<= min(MA5L, MA10L)`; close `> min(...)` |
+| G1 | "Break" means the bar **closes** beyond the line. A wick alone is not a break | Owner, Q1 |
+| G2 | CSAK must close beyond **all** of MA5, MA10, and Mid BB | Owner, Q2 |
+| G3 | CSAK must cross Mid BB within the same bar (open on one side, close on the other) | **Default, Q3 not yet answered** |
+| G4 | A bar that meets both CSAK and CSM conditions is a CSM | Owner, Q4 |
+| G5 | The CSM sell rule uses the **Lower** BB (the source text said "upper", which was a typo) | Owner, Q5 |
+| G6 | EMA50 uses close price and has no role in v1 | Owner, Q6 |
+| G7 | Rejection: the wick touches the outer MA line; the close returns inside | Owner, Q7 |
+
+## 5. Open Questions
+
+| ID | Question | Default used until answered |
+|---|---|---|
+| Q3 | Must CSAK cross Mid BB within the bar (open on the other side), or is closing beyond Mid BB enough even if the bar opened on the same side? | Must cross within the bar (G3) |
