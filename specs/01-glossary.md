@@ -98,7 +98,7 @@ Patterns that combine these blocks (Reentry M15 + M5 confirmation) are defined i
 |---|---|---|
 | G1 | "Break" means the bar **closes** beyond the line. A wick alone is not a break | Owner, Q1 |
 | G2 | CSAK must close beyond **all** of MA5, MA10, and Mid BB | Owner, Q2 |
-| G3 | CSAK does **not** need to cross Mid BB within one candle. The breaks may happen across several candles; the CSAK is the first bar that closes beyond all of them | Owner (Q3) + "first bar" **proposed, Q8** |
+| G3 | CSAK does **not** need to cross Mid BB within one candle. The breaks may happen across several candles; the CSAK is the first bar that closes beyond all of them | Owner (Q3) + "first bar" **proposed, Q8** (supported by the owner's charts, `02-patterns/reentry.md` §7a) |
 | G4 | A bar that meets both CSAK and CSM conditions is a CSM | Owner, Q4 |
 | G5 | The CSM sell rule uses the **Lower** BB (the source text said "upper", which was a typo) | Owner, Q5 |
 | G6 | EMA50 uses close price and has no role in v1 | Owner, Q6 |

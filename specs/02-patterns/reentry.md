@@ -107,6 +107,24 @@ Each AC becomes one or more golden cases (Constitution T2). Times are filled in 
 | AC-17 | Order sent from a Reentry | Another M5 CSAK_BUY | No 2nd order from the same Reentry | RE-ENT-2 |
 | AC-18 | All sell-side mirrors of AC-01…AC-17 | | | all |
 
+## 7a. Reference Examples (owner's charts)
+
+These are XAUUSD **H4** charts. The shape of the pattern is the same on M15. The building blocks
+(CSAK, CSM, Rejection) do not depend on the timeframe, so these bars can also become golden cases
+for the detector once their exact bar times are recorded.
+
+| File | Direction | What it shows |
+|---|---|---|
+| `docs/examples/reentry-buy-h4-2023-12.png` | Buy | 19 Dec 2023: one large bullish candle (labelled CSAK) breaks MA5/10 High and Mid BB. 20–21 Dec: several candles pull back to the MA5/10 Low band, wick into it, and close back above it (Reentry zone). Price then rallies (CSM on 21–22 Dec) |
+| `docs/examples/reentry-sell-h4-2024-01.png` | Sell | 2–3 Jan 2024: large bearish candle(s) break down through MA5/10 Low and the BB (CSAK/CSM). 4–5 Jan: candles retrace up into the MA5/10 High band, wick into it, and close back below it (Reentry zone). Price then continues down |
+
+What the examples confirm:
+- The Reentry happens **after** the CSAK/CSM, not on the same candle (RE-SIG-1.2).
+- A Reentry zone often has **several** rejection candles in a row. Each one is a Reentry signal and
+  replaces the pending one (RE-SIG-3, RE-D5), up to `InpMaxReentry`.
+- The CSAK/CSM label appears **once per move**, not on every candle of the trend. This supports
+  "first candle only" for Q8 (glossary G3).
+
 ## 8. Decisions
 
 | ID | Decision | Source |
