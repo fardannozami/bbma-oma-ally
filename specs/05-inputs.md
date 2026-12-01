@@ -15,7 +15,7 @@
 | `InpSLPips` | `100` | Stop loss in pips (100 pips = 10.00, RE-TM-1) |
 | `InpTPPips` | `200` | Take profit in pips (200 pips = 20.00, RE-TM-1) |
 | `InpMaxSpreadPips` | `10` | Skip entry if spread is wider (10 pips = 1.00, R4) |
-| `InpMaxReentry` | `0` | Max Reentries per context. `0` = unlimited (RE-SIG-1) |
+| `InpMaxReentry` | `0` | Max **opened positions** per M15 context. `0` = unlimited (RE-SIG-1, RE-D7) |
 | `InpNewsFilter` | `true` | Block entries around high-impact USD news (D3) |
 | `InpNewsMinutes` | `10` | Minutes blocked **before and after** each news event (NEWS-WIN-1) |
 

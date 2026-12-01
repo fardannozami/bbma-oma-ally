@@ -88,7 +88,8 @@ BarClass Classify(const BarData &cur, const BarData &prev);   // prev needed for
 ```cpp
 void OnM15Bar(const BarClass &bc, EngineEventList &out);
 bool OnM5Bar (const BarClass &bc, datetime closeTime, EngineEventList &out, EntryIntent &intent);
-void MarkTraded();               // RE-ENT-2: clears pending after an order is sent
+void OnEntryOpened();           // RE-ENT-2: entry_count += 1, clears pending (only after a successful open)
+void SetPositionOpen(bool open); // RE-SIG-1.6: rejections are ignored while a position is open
 EngineState GetState() const;    // for logging and recovery checks
 ```
 
@@ -127,9 +128,11 @@ The M15 context has no time limit (RE-CTX-4), so the engine state depends on his
 1. On `OnInit` (and after a reconnect), create a **fresh** engine.
 2. **Replay** the last `REPLAY_M15_BARS` (constant, default 2000 ≈ 4 weeks) M15 bars and the
    matching M5 bars through the same merge loop as §3, with trading disabled.
-3. Replay links trades to Reentries through the **order comment**: `BBMA|RE|<reentryTime>`. If a deal
-   with this magic and comment exists in history, replay calls `MarkTraded()` for that Reentry
-   (RE-ENT-2 survives restarts).
+3. Replay links trades to their context and Reentry through the **order comment**:
+   `BBMA|<ctx_start>|<reentry_time>` (Unix seconds, 26 chars, within the 31-char limit). During replay,
+   every entry deal with this magic is applied at its time: `OnEntryOpened()` for the matching Reentry,
+   and `SetPositionOpen()` for the time the position was open. So `entry_count` and RE-SIG-1.6 survive
+   restarts (RE-ENT-2, RE-D7).
 4. Replay gives the same state the EA would have had if it had never stopped (P2). The tester uses the
    same path, so the backtest starts with a context already built from earlier data.
 
@@ -161,7 +164,7 @@ The M15 context has no time limit (RE-CTX-4), so the engine state depends on his
 One CSV row per event, in `FILE_COMMON` (so tester agents and live write to a known place):
 
 ```
-time,tf,event,dir,reentry_time,ctx_start,reentry_count,opp_csm_count,
+time,tf,event,dir,reentry_time,ctx_start,entry_count,opp_csm_count,
 o,h,l,c,bb_top,bb_mid,bb_low,ma5h,ma10h,ma5l,ma10l,ema50,decision,reason,ticket,lot,sl,tp
 ```
 

@@ -35,9 +35,9 @@
 
 ## Phase 3 — Reentry Engine
 
-- [ ] **T3.1 — ReentryEngine.** State machine for RE-CTX-1…4, RE-SIG-1…4, RE-CONF-1…3, RE-ENT-2, RE-ORD-1 (plan §2).
+- [ ] **T3.1 — ReentryEngine.** State machine for RE-CTX-1…4, RE-SIG-1…4, RE-CONF-1…3, RE-ENT-2, RE-ORD-1, entry counting (RE-D7, RE-D14) (plan §2).
   *Specs:* Reentry §2–5.
-- [ ] **T3.2 — Engine unit tests.** `TestReentryEngine.mq5`: one test per AC-01…AC-17, plus sell mirrors (AC-18).
+- [ ] **T3.2 — Engine unit tests.** `TestReentryEngine.mq5`: one test per AC-01…AC-22, plus sell mirrors (AC-23).
   *Done when:* all PASS.
 - [ ] **T3.3 — Merge loop.** Shared code that walks M15 + M5 closed bars in close-time order (plan §3), used by EA, indicator, and recovery.
   *Done when:* a test with a same-time M15/M5 close proves RE-ORD-1.
@@ -60,7 +60,7 @@
 - [ ] **T6.1 — RiskManager.** Lot sizing (risk % / fixed), SL/TP prices, volume step/min/max, stops level, margin (plan §6).
 - [ ] **T6.2 — Risk tests.** Script with fixed symbol properties → expected lot and SL/TP. Includes "lot below min → skip".
 - [ ] **T6.3 — EntryGate.** News, spread (`InpMaxSpreadPips`), one position (R3), margin; returns reason codes.
-- [ ] **T6.4 — TradeExecutor.** `CTrade`, magic, filling mode, comment `BBMA|RE|<reentryTime>`, SL/TP on the order (R1, R5).
+- [ ] **T6.4 — TradeExecutor.** `CTrade`, magic, filling mode, comment `BBMA|<ctx_start>|<reentry_time>`, SL/TP on the order (R1, R5).
 
 ## Phase 7 — EA
 
