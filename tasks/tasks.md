@@ -28,7 +28,7 @@
   *Done when:* all PASS.
 - [x] **T2.3 — IndicatorSet.** *(`TestIndicatorSet.mq5`: 50 bars on M15 and M5 match values recalculated from raw prices within 0.01; replaces the manual Data Window check.)* Handles for M15 and M5; `BarData` for closed bars; "not ready" handling.
   *Done when:* a script prints `BarData` for the last 3 closed M15 bars and the values match the MT5 Data Window.
-- [~] **T2.4 — Golden case file.** *(File + format ready; rows needed from the owner.)* Create `specs/acceptance/golden-cases.csv` (columns: `symbol,tf,bar_time,expected,note`). Fill it from your charts: start with the two H4 examples (exact bar times needed), then M15/M5 examples from 2026.
+- [~] **T2.4 — Golden case file.** *(File + format ready. `ReviewExport.mq5` exported XAUUSD M15 2026-11-23…27 to `docs/review/2026-11-23_M15/` for the owner to mark; confirmed rows become golden cases.)* Create `specs/acceptance/golden-cases.csv` (columns: `symbol,tf,bar_time,expected,note`). Fill it from your charts: start with the two H4 examples (exact bar times needed), then M15/M5 examples from 2026.
   *Done when:* ≥ 10 rows to start (Gate target: 30 positive + 20 negative).
 - [x] **T2.5 — Golden runner.** `RunGoldenTests.mq5` loads real bars at each `bar_time` and compares `Classify()` with `expected`.
   *Done when:* runs and reports per-row PASS/FAIL.
