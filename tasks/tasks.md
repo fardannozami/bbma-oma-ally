@@ -35,11 +35,11 @@
 
 ## Phase 3 — Reentry Engine
 
-- [ ] **T3.1 — ReentryEngine.** State machine for RE-CTX-1…4, RE-SIG-1…4, RE-CONF-1…3, RE-ENT-2, RE-ORD-1, entry counting (RE-D7, RE-D14) (plan §2).
+- [x] **T3.1 — ReentryEngine.** State machine for RE-CTX-1…4, RE-SIG-1…4, RE-CONF-1…3, RE-ENT-2, RE-ORD-1, entry counting (RE-D7, RE-D14) (plan §2).
   *Specs:* Reentry §2–5.
-- [ ] **T3.2 — Engine unit tests.** `TestReentryEngine.mq5`: one test per AC-01…AC-22, plus sell mirrors (AC-23).
+- [x] **T3.2 — Engine unit tests.** *(64/64 PASS: AC-01…AC-22 for BUY and SELL, plus RE-SIG-1.4, RE-SIG-3.)* `TestReentryEngine.mq5`: one test per AC-01…AC-22, plus sell mirrors (AC-23).
   *Done when:* all PASS.
-- [ ] **T3.3 — Merge loop.** Shared code that walks M15 + M5 closed bars in close-time order (plan §3), used by EA, indicator, and recovery.
+- [x] **T3.3 — Merge loop.** *(`BarMerge.mqh`; RE-ORD-1 and RE-ENT-4 tested.)* Shared code that walks M15 + M5 closed bars in close-time order (plan §3), used by EA, indicator, and recovery.
   *Done when:* a test with a same-time M15/M5 close proves RE-ORD-1.
 
 ## Phase 4 — Visual Indicator

@@ -1,1 +1,2 @@
 symbol,tf,bar_time,expected,note
+XAUUSD,M15,2026-11-23 21:30,CSAK_SELL,owner: wick below Low BB but close 0.04 above -> CSAK not CSM (G1)

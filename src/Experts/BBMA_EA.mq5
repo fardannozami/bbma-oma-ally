@@ -8,6 +8,7 @@
 #include <BBMA_v1/Constants.mqh>
 #include <BBMA_v1/Types.mqh>
 #include <BBMA_v1/Logger.mqh>
+#include <BBMA_v1/BarMerge.mqh>
 
 int OnInit()
   {

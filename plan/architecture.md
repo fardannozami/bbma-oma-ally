@@ -88,10 +88,14 @@ BarClass Classify(const BarData &cur, const BarData &prev);   // prev needed for
 ```cpp
 void OnM15Bar(const BarClass &bc, EngineEventList &out);
 bool OnM5Bar (const BarClass &bc, datetime closeTime, EngineEventList &out, EntryIntent &intent);
-void OnEntryOpened();           // RE-ENT-2: entry_count += 1, clears pending (only after a successful open)
+void OnEntryOpened(datetime t, EngineEventList &out); // RE-ENT-2: entry_count += 1, clears pending (only after a successful open)
 void SetPositionOpen(bool open); // RE-SIG-1.6: rejections are ignored while a position is open
 EngineState GetState() const;    // for logging and recovery checks
 ```
+
+`BarMerge.mqh` holds `MergeRun(engine, m15[], m5[], sink)`: it feeds both timeframes in close-time order
+(M15 first on ties, RE-ORD-1) and hands confirmations to a `CMergeSink` (EA, indicator, replay, tests),
+with an `isLatest` flag for RE-ENT-4.
 
 The engine knows nothing about prices, news, or positions. `EntryGate` decides whether an
 `EntryIntent` becomes an order. When it doesn't, the engine keeps the pending Reentry (RE-ENT-3).
