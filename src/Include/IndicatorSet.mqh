@@ -54,6 +54,21 @@ public:
 
    ENUM_TIMEFRAMES   Timeframe(void) const { return(m_tf); }
 
+   //--- raw handles for plotting: 0 BB, 1 MA5H, 2 MA10H, 3 MA5L, 4 MA10L, 5 EMA50
+   int               Handle(const int idx) const
+     {
+      switch(idx)
+        {
+         case 0:  return(m_bb);
+         case 1:  return(m_ma5h);
+         case 2:  return(m_ma10h);
+         case 3:  return(m_ma5l);
+         case 4:  return(m_ma10l);
+         case 5:  return(m_ema50);
+         default: return(INVALID_HANDLE);
+        }
+     }
+
    //--- true when every indicator has values for at least `bars` bars
    bool              IsReady(const int bars) const
      {

@@ -44,7 +44,7 @@
 
 ## Phase 4 — Visual Indicator
 
-- [ ] **T4.1 — BBMA_Signals.mq5.** Lines + markers for context, Reentry, confirmation, cancellations (plan §9).
+- [x] **T4.1 — BBMA_Signals.mq5.** *(Simulates positions from M5 candles for R3 / RE-SIG-1.6 / InpMaxReentry; `ShotsM5.mq5` saves review screenshots to `docs/review/2026-11-23_M5/`.)* Lines + markers for context, Reentry, confirmation, cancellations (plan §9).
 - [ ] **Checkpoint A (Constitution T1).** Owner reviews the indicator on XAUUSD M5 over at least 2 weeks of 2026 and compares with their own BBMA indicator. Every difference is resolved as a spec change or a bug fix, and the golden runner is 100% PASS.
 
 ## Phase 5 — News Filter
