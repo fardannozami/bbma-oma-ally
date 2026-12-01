@@ -35,17 +35,17 @@
 
 | Module | File | Pure? | Responsibility | Specs |
 |---|---|---|---|---|
-| Types | `Include/BBMA/Types.mqh` | yes | Enums, structs (`BarData`, `BarClass`, `EngineState`, `EntryIntent`, …) | — |
-| Constants | `Include/BBMA/Constants.mqh` | yes | BB/MA/EMA settings, TFs, replay depth | Inputs §2 |
-| IndicatorSet | `Include/BBMA/IndicatorSet.mqh` | no | Creates handles once per TF; fills `BarData` for closed bars | Glossary §2, Const. §5 |
-| Patterns | `Include/BBMA/Patterns.mqh` | **yes** | Classifies one bar: CSAK/CSM/Rejection buy/sell | Glossary §3 |
-| ReentryEngine | `Include/BBMA/ReentryEngine.mqh` | **yes** | State machine: context, Reentry, pending, confirmation | Reentry §2–5 |
-| NewsFilter | `Include/BBMA/NewsFilter.mqh` | no | Loads events (CSV / Calendar); `IsBlocked(time)` | News §1–3 |
-| EntryGate | `Include/BBMA/EntryGate.mqh` | no | Runs news, spread, position, margin checks; returns allow/deny + reason | R3, R4, RE-ENT-3 |
-| RiskManager | `Include/BBMA/RiskManager.mqh` | no | Lot size, SL/TP prices, broker limits | R1, R2, R2a, RE-TM |
-| TradeExecutor | `Include/BBMA/TradeExecutor.mqh` | no | Sends orders via `CTrade`, sets magic and comment | R5 |
-| Logger | `Include/BBMA/Logger.mqh` | no | Signal/decision CSV | P7 |
-| Recovery | `Include/BBMA/Recovery.mqh` | no | Rebuilds engine state on start | R6 |
+| Types | `src/Include/Types.mqh` | yes | Enums, structs (`BarData`, `BarClass`, `EngineState`, `EntryIntent`, …) | — |
+| Constants | `src/Include/Constants.mqh` | yes | BB/MA/EMA settings, TFs, replay depth | Inputs §2 |
+| IndicatorSet | `src/Include/IndicatorSet.mqh` | no | Creates handles once per TF; fills `BarData` for closed bars | Glossary §2, Const. §5 |
+| Patterns | `src/Include/Patterns.mqh` | **yes** | Classifies one bar: CSAK/CSM/Rejection buy/sell | Glossary §3 |
+| ReentryEngine | `src/Include/ReentryEngine.mqh` | **yes** | State machine: context, Reentry, pending, confirmation | Reentry §2–5 |
+| NewsFilter | `src/Include/NewsFilter.mqh` | no | Loads events (CSV / Calendar); `IsBlocked(time)` | News §1–3 |
+| EntryGate | `src/Include/EntryGate.mqh` | no | Runs news, spread, position, margin checks; returns allow/deny + reason | R3, R4, RE-ENT-3 |
+| RiskManager | `src/Include/RiskManager.mqh` | no | Lot size, SL/TP prices, broker limits | R1, R2, R2a, RE-TM |
+| TradeExecutor | `src/Include/TradeExecutor.mqh` | no | Sends orders via `CTrade`, sets magic and comment | R5 |
+| Logger | `src/Include/Logger.mqh` | no | Signal/decision CSV | P7 |
+| Recovery | `src/Include/Recovery.mqh` | no | Rebuilds engine state on start | R6 |
 
 **Pure** modules take data in and return data out. They never call `iMA`, `CopyBuffer`, `TimeCurrent`,
 `PositionSelect`, or any trade function (Constitution P5). This lets test scripts feed them
@@ -198,7 +198,7 @@ Each test script prints `PASS`/`FAIL` per case and a summary line; exit status i
 src/
 ├── Experts/BBMA_EA.mq5
 ├── Indicators/BBMA_Signals.mq5
-├── Include/BBMA/*.mqh
+├── Include/*.mqh          # included as <BBMA_v1/…>
 └── Scripts/{TestPatterns,TestReentryEngine,TestNewsFilter,RunGoldenTests,ExportNewsCsv}.mq5
 ```
 

@@ -5,6 +5,10 @@
 #property copyright "BBMA Oma Ally EA"
 #property version   "1.00"
 
+#include <BBMA_v1/Constants.mqh>
+#include <BBMA_v1/Types.mqh>
+#include <BBMA_v1/Logger.mqh>
+
 int OnInit()
   {
    return(INIT_SUCCEEDED);

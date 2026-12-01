@@ -15,9 +15,9 @@
 
 ## Phase 1 — Foundations
 
-- [ ] **T1.1 — Types & Constants.** `Types.mqh`, `Constants.mqh` (plan §2; Inputs §2).
+- [x] **T1.1 — Types & Constants.** `Types.mqh`, `Constants.mqh` (plan §2; Inputs §2).
   *Done when:* compiles; no literal BBMA numbers outside `Constants.mqh` (P6).
-- [ ] **T1.2 — Logger.** CSV writer in `FILE_COMMON`, header from plan §8.
+- [~] **T1.2 — Logger.** *(Code + `TestLogger.mq5` done and compiled; waiting for the script run in MT5.)* CSV writer in `FILE_COMMON`, header from plan §8.
   *Done when:* a test script writes 3 rows that open correctly in a spreadsheet.
 
 ## Phase 2 — Detection
