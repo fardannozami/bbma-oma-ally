@@ -199,10 +199,15 @@ src/
 └── Scripts/{TestPatterns,TestReentryEngine,TestNewsFilter,RunGoldenTests,ExportNewsCsv}.mq5
 ```
 
-- The MT5 data folder (`MQL5/`) links to `src/` (symlinks for `Experts/BBMA`, `Indicators/BBMA`,
-  `Scripts/BBMA`, `Include/BBMA`), so the repo stays the only source of truth.
-- Compile from the command line with MetaEditor under Wine (`metaeditor64.exe /compile:<file> /log`) so
-  builds can be checked for 0 errors / 0 warnings (Constitution §5). Exact paths depend on your MT5 install (task T0.2).
+- MT5: HFM Metatrader 5 under Wine, **portable mode**, data folder
+  `~/.wine/drive_c/Program Files/HFM Metatrader 5/MQL5`.
+- `./build.sh link` creates symlinks `MQL5/{Experts,Include,Indicators,Scripts}/BBMA_v1` → `src/…`, so the
+  repo stays the only source of truth. The name `BBMA_v1` avoids the older project in `MQL5/*/BBMA`,
+  which must not be touched.
+- Includes use `#include <BBMA_v1/…>`.
+- `./build.sh` compiles every `.mq5` with `MetaEditor64.exe /portable`, using paths relative to the MT5
+  folder (MetaEditor does not produce a log for absolute paths through the symlinks). It fails on any
+  error **or warning** (Constitution §5). Logs go to `build-logs/` (git-ignored).
 
 ## 12. Spec Rules Added by This Plan
 

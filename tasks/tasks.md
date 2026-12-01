@@ -8,9 +8,9 @@
 
 ## Phase 0 — Setup
 
-- [ ] **T0.1 — Repo.** `git init`, `.gitignore` (`*.ex5`, logs, tester caches), first commit of `specs/`, `plan/`, `tasks/`, `docs/`.
+- [x] **T0.1 — Repo.** *(Owner initialized git and commits manually.)* `git init`, `.gitignore` (`*.ex5`, logs, tester caches), first commit of `specs/`, `plan/`, `tasks/`, `docs/`.
   *Done when:* clean `git status` after commit.
-- [ ] **T0.2 — MT5 link & build.** Find the MT5 data folder (Wine), create symlinks to `src/` (plan §11), write a `build.sh` that compiles every `.mq5` and fails on any error or warning.
+- [x] **T0.2 — MT5 link & build.** Find the MT5 data folder (Wine), create symlinks to `src/` (plan §11), write a `build.sh` that compiles every `.mq5` and fails on any error or warning.
   *Done when:* an empty `BBMA_EA.mq5` compiles through `build.sh` with 0/0.
 
 ## Phase 1 — Foundations
@@ -83,7 +83,5 @@
 
 | Item | Blocks |
 |---|---|
-| RE-D12, RE-D13 (proposed in this plan) | T3.1, T7.1 |
 | Exact bar times for the H4 examples + 2026 M15/M5 examples | T2.4 |
-| MT5 install path under Wine | T0.2 |
 | `[DECIDE: N]` signals to review in Gate §7.3 | Checkpoint A |

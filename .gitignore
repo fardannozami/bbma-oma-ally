@@ -1,0 +1,6 @@
+# MetaTrader build output
+*.ex5
+*.log
+# tester / local artifacts
+docs/backtests/**/*.htm.tmp
+build-logs/

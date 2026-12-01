@@ -146,5 +146,5 @@ What the examples confirm:
 | RE-D9 | M5 confirmation requires CSAK; CSM does not count | Owner |
 | RE-D10 | Entry at the next M5 bar open after the confirming CSAK closes | Owner |
 | RE-D11 | Fixed SL 100 pips / TP 200 pips by default (pip = 0.10) | Owner |
-| RE-D12 | Late (stale) confirmation does not trade; pending stays | **Proposed (from plan), confirm** |
-| RE-D13 | Same close time: M15 before M5 | **Proposed (from plan), confirm** |
+| RE-D12 | Late (stale) confirmation does not trade; pending stays | Owner |
+| RE-D13 | Same close time: M15 before M5 | Owner |
