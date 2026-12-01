@@ -49,10 +49,10 @@
 
 ## Phase 5 — News Filter
 
-- [ ] **T5.1 — ExportNewsCsv.mq5.** Writes USD HIGH events in server time to `FILE_COMMON` for a date range (NEWS-CSV-2…4).
+- [x] **T5.1 — ExportNewsCsv.mq5.** *(500 USD HIGH events 2026-01-02 … 2026-12-30; copy in `docs/data/BBMA_news_2026.csv`.)* Writes USD HIGH events in server time to `FILE_COMMON` for a date range (NEWS-CSV-2…4).
   *Done when:* file covers 2026-01-01 → 2026-11-30 and spot-checked against a few known NFP/CPI dates.
-- [ ] **T5.2 — NewsFilter.** Sources, `IsBlocked()`, fail-safe (plan §7).
-- [ ] **T5.3 — News tests.** `TestNewsFilter.mq5` for AC-N1…AC-N7.
+- [x] **T5.2 — NewsFilter.** Sources, `IsBlocked()`, fail-safe (plan §7).
+- [x] **T5.3 — News tests.** *(19/19 PASS. AC-N5 = engine AC-16/20; AC-N6 is checked in T7.3.)* `TestNewsFilter.mq5` for AC-N1…AC-N7.
   *Done when:* all PASS.
 
 ## Phase 6 — Risk & Execution

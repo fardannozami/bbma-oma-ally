@@ -2,7 +2,7 @@
 
 > Implements Constitution §2 (Trading hours), D3, D8, D9.
 
-**Version:** 0.1.0 (Draft)
+**Version:** 0.2.0 (Draft)
 **Date:** 2026-12-01
 
 ---
@@ -11,6 +11,8 @@
 
 - **NEWS-EVT-1** — A **news event** is an economic calendar event with **high importance**
   (`CALENDAR_IMPORTANCE_HIGH`) for **USD** (`NEWS_CURRENCY`).
+- **NEWS-EVT-2** — Only events with an **exact time** (`CALENDAR_TIMEMODE_DATETIME`) count. All-day,
+  tentative, and "no time" events are ignored, because they have no moment to block around. *(Decision NW-D6)*
 - **NEWS-WIN-1** — The **blocked window** for an event at time `T` is
   `[T − InpNewsMinutes, T + InpNewsMinutes]`, inclusive (default **±10 minutes**).
 - **NEWS-BLK-1** — The EA sends **no new order** while the current server time is inside any blocked window.
@@ -41,7 +43,8 @@
   ```
 
   - `time_server`: `YYYY-MM-DD HH:MM` in the **broker's server time**, the same clock as the chart bars.
-  - Only `HIGH` rows are used; other rows are ignored.
+  - Only `HIGH` rows for `NEWS_CURRENCY` are used; other rows are ignored.
+  - Any row that cannot be parsed makes the whole load fail (NEWS-SRC-2): a half-read file is never used.
 - **NEWS-CSV-3** — The file is produced by a script, `src/Scripts/ExportNewsCsv.mq5`, run on a live
   terminal **of the same broker** used for backtesting. It reads `CalendarValueHistory` (which returns
   server time) for the chosen period and writes the file. This keeps time zones and DST consistent.
@@ -69,3 +72,4 @@
 | NW-D3 | Only USD high-impact events by default (gold reacts mainly to USD news) | Owner |
 | NW-D4 | CSV times in broker server time, exported from the same broker | **Proposed** |
 | NW-D5 | Missing news data blocks trading (fail-safe) | **Proposed** |
+| NW-D6 | Events without an exact time are ignored | **Proposed** |
