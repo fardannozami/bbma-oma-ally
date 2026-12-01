@@ -22,8 +22,10 @@ clear, deterministic rules that can be tested. Every trade the EA takes must tra
 | Context timeframe (HTF) | **M15** — sets direction and confirms the Reentry context |
 | Entry timeframe (LTF) | **M5** — gives the entry trigger |
 | Direction | Buy and Sell |
+| Trading hours | 24h, except a blocked window around **high-impact news** (USD events) |
 | Symbols | Chart symbol; v1 is designed and verified on **XAUUSD** (broker suffixes allowed, e.g. `XAUUSDm`, `GOLD`) |
-| Other setups (Extreme, MHV, CSAK, CSM, Momentum, …) | **Out of scope.** Add only after v1 passes the Verification Gate (§7) |
+| CSAK / CSM | **Detected as building blocks only.** Reentry needs them (M15 context + M5 confirmation), but the EA never trades CSAK/CSM on their own in v1 |
+| Other setups (Extreme, MHV, Momentum, standalone CSAK/CSM, …) | **Out of scope.** Add only after v1 passes the Verification Gate (§7) |
 
 Anything not listed in this table is out of scope for v1.
 
@@ -108,7 +110,7 @@ v1 (Reentry M15→M5) is **verified** only when all of the following are true:
 1. [ ] Every Reentry rule in the spec has at least one acceptance criterion.
 2. [ ] Golden cases: ≥ 30 positive and ≥ 20 negative cases, with 100% pass.
 3. [ ] The indicator matches manual chart reading on a reviewed sample of [DECIDE: N] signals.
-4. [ ] The Strategy Tester run over [DECIDE: period] on XAUUSD has no unexplained trades (P7).
+4. [ ] The Strategy Tester run over 2026-01-01 → 2026-11-30 on XAUUSD has no unexplained trades (P7).
 5. [ ] R1–R6 are each covered by a test or a documented manual check.
 6. [ ] The build is clean (0 errors, 0 warnings).
 
@@ -127,13 +129,15 @@ Only after this gate passes may a new setup spec (e.g., Extreme) be started.
 
 | ID | Question | Answer |
 |---|---|---|
-| D1 | Risk % per trade (default)? | |
-| D2 | Max spread allowed (points)? | |
-| D3 | Trading sessions / time filter, or 24h? | |
+| D1 | Risk % per trade (default)? | **1.0%** of equity |
+| D2 | Max spread allowed? | **1** price distance (XAUUSD) |
+| D3 | Trading sessions / time filter, or 24h? | **24h**, avoid high-impact news (window: see D8/D9) |
 | D4 | Primary symbols for testing? | **XAUUSD** |
-| D5 | Backtest period for the Verification Gate? | |
-| D6 | Your Reentry reference (which teacher/book version)? Used to settle conflicting interpretations. | |
-| D7 | MA type for MA5/MA10 (LWMA? SMMA?) and EMA50 price source? | |
+| D5 | Backtest period for the Verification Gate? | **2026-01-01 → 2026-11-30** (end date fixed so results are reproducible, P2) |
+| D6 | Your Reentry reference? | Owner's rule set, recorded in `01-glossary.md` §3 and `02-patterns/reentry.md` |
+| D7 | Indicator settings? | **BB(20, 2.0, close)**; **MA5/MA10 LWMA** on High and on Low; **EMA50** (price source: see glossary) |
+| D8 | News window: how many minutes before/after a high-impact event to block? | |
+| D9 | News data source in the Strategy Tester? (The MQL5 Economic Calendar does not work in the tester; a CSV export of events is proposed.) | |
 
 ## Amendment Log
 
@@ -141,3 +145,4 @@ Only after this gate passes may a new setup spec (e.g., Extreme) be started.
 |---|---|---|
 | 1.0.0 | 2026-12-01 | Initial constitution. v1 scope = Reentry, M15 → M5. |
 | 1.0.0 | 2026-12-01 | (Draft edit) Symbol fixed to XAUUSD; R2 split into lot mode (R2) and SL/TP mode (R2a); fixed SL/TP as price distance. |
+| 1.0.0 | 2026-12-01 | (Draft edit) D1–D7 answered; CSAK/CSM allowed as building blocks for Reentry; news filter added to scope; D8–D9 opened. |
