@@ -4,7 +4,7 @@
 > Notation: `X[i]` = value of X on bar index `i` of the stated timeframe. `i = 1` is the last **closed** bar.
 > Bar `0` (still forming) is never used (P3).
 
-**Version:** 0.2.0 (Draft)
+**Version:** 0.3.0 (Draft)
 **Date:** 2026-12-01
 
 ---
@@ -41,6 +41,8 @@ Helper values:
 |---|---|
 | `MAH_top[i]` | `max(MA5H[i], MA10H[i])`: the outer (higher) MA High line |
 | `MAL_bot[i]` | `min(MA5L[i], MA10L[i])`: the outer (lower) MA Low line |
+| `MAL_top[i]` | `max(MA5L[i], MA10L[i])`: the inner (higher) MA Low line, the first edge of the MA Low zone that falling price meets |
+| `MAH_bot[i]` | `min(MA5H[i], MA10H[i])`: the inner (lower) MA High line, the first edge of the MA High zone that rising price meets |
 
 ## 3. Pattern Building Blocks
 
@@ -77,17 +79,17 @@ Helper state (the breaks do **not** have to happen in one candle, G3):
 
 A bar is never both CSAK and CSM: when it meets both sets of conditions, it is a **CSM** (Decision G4).
 
-### 3.3 Rejection
+### 3.3 Touch of the MA5/10 zone
 
-> Source: "REJECTED MA5/10 LOW" (buy) / "REJECTED MA5/10 HIGH" (sell)
+> Source: owner, "Harga menyentuh MA5/MA10 High" (sell scenario); M15 Reentry = any touch of the MA5/10 zone.
+> Replaces the earlier Rejection rule (G7 superseded by G10).
 
-**REJECT_LOW on bar i** (buy side):
-1. `L[i] <= MAL_bot[i]`: the wick touches or pierces the outer MA Low line
-2. `C[i] > MAL_bot[i]`: the bar closes back inside, above the outer MA Low line
+**TOUCH_LOW on bar i** (buy side): `L[i] <= MAL_top[i]`. The wick reaches the MA5/10 Low zone.
 
-**REJECT_HIGH on bar i** (sell side):
-1. `H[i] >= MAH_top[i]`
-2. `C[i] < MAH_top[i]`
+**TOUCH_HIGH on bar i** (sell side): `H[i] >= MAH_bot[i]`. The wick reaches the MA5/10 High zone.
+
+There is **no condition on the close** (G10). A candle that touches the zone and closes beyond it still
+touches; if it also qualifies as CSAK/CSM, the context rules in `02-patterns/reentry.md` take precedence.
 
 Patterns that combine these blocks (Reentry M15 + M5 confirmation) are defined in
 `02-patterns/reentry.md`.
@@ -98,16 +100,15 @@ Patterns that combine these blocks (Reentry M15 + M5 confirmation) are defined i
 |---|---|---|
 | G1 | "Break" means the bar **closes** beyond the line. A wick alone is not a break | Owner, Q1 |
 | G2 | CSAK must close beyond **all** of MA5, MA10, and Mid BB | Owner, Q2 |
-| G3 | CSAK does **not** need to cross Mid BB within one candle. The breaks may happen across several candles; the CSAK is the first bar that closes beyond all of them | Owner (Q3) + "first bar" **proposed, Q8** (supported by the owner's charts, `02-patterns/reentry.md` §7a) |
+| G3 | CSAK does **not** need to cross Mid BB within one candle. The breaks may happen across several candles; the CSAK is the first bar that closes beyond all of them. In a trend this gives a new CSAK each time a candle closes back inside and the next one breaks out again | Owner (Q3, Q8: confirmed on XAUUSD M15 2026-11-27 06:15 / 07:00 / 08:45 / 10:00) |
 | G4 | A bar that meets both CSAK and CSM conditions is a CSM | Owner, Q4 |
 | G5 | The CSM sell rule uses the **Lower** BB (the source text said "upper", which was a typo) | Owner, Q5 |
 | G6 | EMA50 uses close price and has no role in v1 | Owner, Q6 |
-| G7 | Rejection: the wick touches the outer MA line; the close returns inside | Owner, Q7 |
-| G8 | **No candle-colour rule.** A bar's colour (close vs open) is not part of CSAK, CSM, or Rejection | Owner (kept glossary rules over the old engine) |
+| G7 | *(Superseded by G10.)* Rejection: the wick touches the outer MA line; the close returns inside | Owner, Q7 |
+| G8 | **No candle-colour rule.** A bar's colour (close vs open) is not part of CSAK, CSM, or Touch | Owner (kept glossary rules over the old engine) |
 | G9 | **Every** bar that meets the CSM conditions is a CSM (not only the first bar outside the BB) | Owner (kept glossary rules over the old engine) |
+| G10 | **Touch** = the wick reaches the **nearest** line of the MA5/10 zone (buy: `L <= max(MA5L, MA10L)`, sell: `H >= min(MA5H, MA10H)`); the close can be anywhere | Owner ("any touch of the MA5/10 zone"); nearest line = the literal reading of "any touch" |
 
 ## 5. Open Questions
 
-| ID | Question | Default used until answered |
-|---|---|---|
-| Q8 | Is only the **first** candle that closes beyond MA5/10 + Mid BB a CSAK, or is **every** candle that stays there a CSAK? (If every candle counts, a trend of 10 candles = 10 CSAKs, and each one restarts the M15 context and resets the Reentry count, RE-CTX-2.) | First candle only |
+None.

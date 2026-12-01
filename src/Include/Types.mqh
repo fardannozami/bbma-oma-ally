@@ -39,7 +39,7 @@ struct BarClass
    datetime          time;          // bar open time
    bool              csakBuy, csakSell;
    bool              csmBuy, csmSell;
-   bool              rejLow, rejHigh;
+   bool              touchLow, touchHigh;
   };
 
 void BarClassReset(BarClass &bc, const datetime time)
@@ -47,7 +47,7 @@ void BarClassReset(BarClass &bc, const datetime time)
    bc.time    = time;
    bc.csakBuy = false; bc.csakSell = false;
    bc.csmBuy  = false; bc.csmSell  = false;
-   bc.rejLow  = false; bc.rejHigh  = false;
+   bc.touchLow  = false; bc.touchHigh  = false;
   }
 
 //--- events reported by the Reentry engine (spec: 02-patterns/reentry.md §3–5)

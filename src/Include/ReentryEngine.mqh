@@ -54,11 +54,11 @@ public:
       if(buySig)  { StartContext(BBMA_DIR_BUY, bc.time, out);  return; }   // spec: RE-SIG-1.4
       if(sellSig) { StartContext(BBMA_DIR_SELL, bc.time, out); return; }
 
-      //--- spec: RE-SIG-1 Reentry = rejection in the context direction, after the context bar
+      //--- spec: RE-SIG-1 Reentry = touch of the MA5/10 zone on the context side, after the context bar
       if(m_s.ctxDir == BBMA_DIR_NONE || bc.time <= m_s.ctxStart)
          return;
-      bool rej = (m_s.ctxDir == BBMA_DIR_BUY ? bc.rejLow : bc.rejHigh);
-      if(!rej)
+      bool touch = (m_s.ctxDir == BBMA_DIR_BUY ? bc.touchLow : bc.touchHigh);
+      if(!touch)
          return;
       if(m_maxReentry > 0 && m_s.entryCount >= m_maxReentry)                  // spec: RE-SIG-1.5
         {

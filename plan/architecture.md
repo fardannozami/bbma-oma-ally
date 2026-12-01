@@ -38,7 +38,7 @@
 | Types | `src/Include/Types.mqh` | yes | Enums, structs (`BarData`, `BarClass`, `EngineState`, `EntryIntent`, …) | — |
 | Constants | `src/Include/Constants.mqh` | yes | BB/MA/EMA settings, TFs, replay depth | Inputs §2 |
 | IndicatorSet | `src/Include/IndicatorSet.mqh` | no | Creates handles once per TF; fills `BarData` for closed bars | Glossary §2, Const. §5 |
-| Patterns | `src/Include/Patterns.mqh` | **yes** | Classifies one bar: CSAK/CSM/Rejection buy/sell | Glossary §3 |
+| Patterns | `src/Include/Patterns.mqh` | **yes** | Classifies one bar: CSAK/CSM/Touch buy/sell | Glossary §3 |
 | ReentryEngine | `src/Include/ReentryEngine.mqh` | **yes** | State machine: context, Reentry, pending, confirmation | Reentry §2–5 |
 | NewsFilter | `src/Include/NewsFilter.mqh` | no | Loads events (CSV / Calendar); `IsBlocked(time)` | News §1–3 |
 | EntryGate | `src/Include/EntryGate.mqh` | no | Runs news, spread, position, margin checks; returns allow/deny + reason | R3, R4, RE-ENT-3 |
@@ -64,7 +64,7 @@ struct BarData {                 // one CLOSED bar plus its indicator values
 struct BarClass {                // output of Patterns for one bar
    datetime time;
    bool csakBuy, csakSell, csmBuy, csmSell;
-   bool rejLow, rejHigh;
+   bool touchLow, touchHigh;
 };
 
 enum EngineEvent { EV_CONTEXT_START, EV_CONTEXT_END, EV_REENTRY, EV_REENTRY_MAX_REACHED,
@@ -89,7 +89,7 @@ BarClass Classify(const BarData &cur, const BarData &prev);   // prev needed for
 void OnM15Bar(const BarClass &bc, EngineEventList &out);
 bool OnM5Bar (const BarClass &bc, datetime closeTime, EngineEventList &out, EntryIntent &intent);
 void OnEntryOpened(datetime t, EngineEventList &out); // RE-ENT-2: entry_count += 1, clears pending (only after a successful open)
-void SetPositionOpen(bool open); // RE-SIG-1.6: rejections are ignored while a position is open
+void SetPositionOpen(bool open); // RE-SIG-1.6: touches are ignored while a position is open
 EngineState GetState() const;    // for logging and recovery checks
 ```
 

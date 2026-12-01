@@ -1,6 +1,6 @@
 //+------------------------------------------------------------------+
-//| Patterns.mqh — pure bar classification (CSAK, CSM, Rejection)    |
-//| spec: 01-glossary.md §3, decisions G1–G9                          |
+//| Patterns.mqh — pure bar classification (CSAK, CSM, Touch)        |
+//| spec: 01-glossary.md §3, decisions G1–G10                         |
 //| Pure: data in, data out. No indicator, chart, or trade calls      |
 //| (Constitution P5).                                                |
 //+------------------------------------------------------------------+
@@ -12,6 +12,8 @@
 //--- spec: 01-glossary.md §2 helper values
 double MAHTop(const BarData &b) { return(MathMax(b.ma5h, b.ma10h)); }   // outer MA High line
 double MALBot(const BarData &b) { return(MathMin(b.ma5l, b.ma10l)); }   // outer MA Low line
+double MALTop(const BarData &b) { return(MathMax(b.ma5l, b.ma10l)); }   // inner MA Low line
+double MAHBot(const BarData &b) { return(MathMin(b.ma5h, b.ma10h)); }   // inner MA High line
 
 //--- spec: 01-glossary.md §3.1 helper state; "break" = close beyond the line (G1, G2)
 bool IsAbove(const BarData &b) { return(b.c > MAHTop(b) && b.c > b.bbMid); }
@@ -28,9 +30,9 @@ bool IsCsakBuy(const BarData &cur, const BarData &prev)
 bool IsCsakSell(const BarData &cur, const BarData &prev)
   { return(IsBelow(cur) && !IsBelow(prev) && cur.c >= cur.bbLow); }
 
-//--- spec: 01-glossary.md §3.3 Rejection; wick touches the outer line, close back inside (G7)
-bool IsRejectLow(const BarData &b)  { return(b.l <= MALBot(b) && b.c > MALBot(b)); }
-bool IsRejectHigh(const BarData &b) { return(b.h >= MAHTop(b) && b.c < MAHTop(b)); }
+//--- spec: 01-glossary.md §3.3 Touch; wick reaches the nearest line of the zone, any close (G10)
+bool IsTouchLow(const BarData &b)  { return(b.l <= MALTop(b)); }
+bool IsTouchHigh(const BarData &b) { return(b.h >= MAHBot(b)); }
 
 //--- classify one closed bar; prev is the closed bar right before it
 //    (no candle-colour rule anywhere, G8)
@@ -42,12 +44,12 @@ BarClass Classify(const BarData &cur, const BarData &prev)
    bc.csmSell  = IsCsmSell(cur);
    bc.csakBuy  = IsCsakBuy(cur, prev);
    bc.csakSell = IsCsakSell(cur, prev);
-   bc.rejLow   = IsRejectLow(cur);
-   bc.rejHigh  = IsRejectHigh(cur);
+   bc.touchLow  = IsTouchLow(cur);
+   bc.touchHigh = IsTouchHigh(cur);
    return(bc);
   }
 
-//--- "CSAK_BUY|REJ_LOW" style text, "NONE" when no flag is set (log and golden cases)
+//--- "CSAK_BUY|TOUCH_LOW" style text, "NONE" when no flag is set (log and golden cases)
 string BarClassToString(const BarClass &bc)
   {
    string s = "";
@@ -55,13 +57,13 @@ string BarClassToString(const BarClass &bc)
    if(bc.csakSell) s += (s == "" ? "" : "|") + "CSAK_SELL";
    if(bc.csmBuy)   s += (s == "" ? "" : "|") + "CSM_BUY";
    if(bc.csmSell)  s += (s == "" ? "" : "|") + "CSM_SELL";
-   if(bc.rejLow)   s += (s == "" ? "" : "|") + "REJ_LOW";
-   if(bc.rejHigh)  s += (s == "" ? "" : "|") + "REJ_HIGH";
+   if(bc.touchLow) s += (s == "" ? "" : "|") + "TOUCH_LOW";
+   if(bc.touchHigh)s += (s == "" ? "" : "|") + "TOUCH_HIGH";
    return(s == "" ? "NONE" : s);
   }
 
 bool BarClassAny(const BarClass &bc)
-  { return(bc.csakBuy || bc.csakSell || bc.csmBuy || bc.csmSell || bc.rejLow || bc.rejHigh); }
+  { return(bc.csakBuy || bc.csakSell || bc.csmBuy || bc.csmSell || bc.touchLow || bc.touchHigh); }
 
 #endif
 //+------------------------------------------------------------------+

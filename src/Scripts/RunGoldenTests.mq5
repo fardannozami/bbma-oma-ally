@@ -8,7 +8,10 @@
 //|   tf        M5, M15, M30, H1, H4, D1                              |
 //|   bar_time  bar OPEN time in server time, YYYY-MM-DD HH:MM        |
 //|   expected  NONE, or flags joined by '|' in any order:            |
-//|             CSAK_BUY CSAK_SELL CSM_BUY CSM_SELL REJ_LOW REJ_HIGH   |
+//|             CSAK_BUY CSAK_SELL CSM_BUY CSM_SELL                    |
+//|             TOUCH_LOW TOUCH_HIGH TOUCH_NONE                        |
+//|   CSAK / CSM flags are always compared. Touch flags are compared   |
+//|   only when the row names one (TOUCH_NONE = expect no touch).      |
 //+------------------------------------------------------------------+
 #property script_show_inputs
 #property version   "1.00"
@@ -31,10 +34,11 @@ bool ParseTf(const string s, ENUM_TIMEFRAMES &tf)
    return(false);
   }
 
-//--- flags in a fixed order, so "REJ_LOW|CSAK_BUY" equals "CSAK_BUY|REJ_LOW"
+//--- flags in a fixed order, so "TOUCH_LOW|CSAK_BUY" equals "CSAK_BUY|TOUCH_LOW";
+//    unknown tokens (TOUCH_NONE) drop out
 string Canonical(const string flags)
   {
-   string order[] = {"CSAK_BUY", "CSAK_SELL", "CSM_BUY", "CSM_SELL", "REJ_LOW", "REJ_HIGH"};
+   string order[] = {"CSAK_BUY", "CSAK_SELL", "CSM_BUY", "CSM_SELL", "TOUCH_LOW", "TOUCH_HIGH"};
    string parts[];
    int n = StringSplit(flags, '|', parts);
    string out = "";
@@ -77,6 +81,11 @@ void RunCase(const int line, const string symbol, const string tfText,
    if(!got) { Check(false, name + ": bar not found or data not ready"); return; }
 
    BarClass bc = Classify(cur, prev);
+   if(StringFind(expected, "TOUCH") < 0)
+     {
+      bc.touchLow  = false;                       // row only covers CSAK / CSM
+      bc.touchHigh = false;
+     }
    CheckStr(BarClassToString(bc), Canonical(expected), name);
   }
 

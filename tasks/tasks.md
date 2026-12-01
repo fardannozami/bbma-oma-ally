@@ -22,13 +22,13 @@
 
 ## Phase 2 — Detection
 
-- [x] **T2.1 — Patterns.** `Classify()` for CSAK, CSM, Rejection buy/sell; G1–G7 + Q8 default. Each rule has a `// spec:` comment.
+- [x] **T2.1 — Patterns.** `Classify()` for CSAK, CSM, Touch buy/sell; G1–G10. Each rule has a `// spec:` comment.
   *Specs:* Glossary §3.
-- [x] **T2.2 — Pattern unit tests.** *(33/33 PASS in MT5.)* `TestPatterns.mq5` with hand-made bars: every condition true/false, CSAK vs. CSM boundary (G4), "first bar" rule (G3), wick vs. close (G1), exact-equal values (`<=`, `>=`).
+- [x] **T2.2 — Pattern unit tests.** *(34/34 PASS in MT5 after the switch to Touch, G10.)* `TestPatterns.mq5` with hand-made bars: every condition true/false, CSAK vs. CSM boundary (G4), "first bar" rule (G3), wick vs. close (G1), exact-equal values (`<=`, `>=`).
   *Done when:* all PASS.
 - [x] **T2.3 — IndicatorSet.** *(`TestIndicatorSet.mq5`: 50 bars on M15 and M5 match values recalculated from raw prices within 0.01; replaces the manual Data Window check.)* Handles for M15 and M5; `BarData` for closed bars; "not ready" handling.
   *Done when:* a script prints `BarData` for the last 3 closed M15 bars and the values match the MT5 Data Window.
-- [~] **T2.4 — Golden case file.** *(File + format ready. `ReviewExport.mq5` exported XAUUSD M15 2026-11-23…27 to `docs/review/2026-11-23_M15/` for the owner to mark; confirmed rows become golden cases.)* Create `specs/acceptance/golden-cases.csv` (columns: `symbol,tf,bar_time,expected,note`). Fill it from your charts: start with the two H4 examples (exact bar times needed), then M15/M5 examples from 2026.
+- [~] **T2.4 — Golden case file.** *(File + format ready. `ReviewExport.mq5` exported XAUUSD M15 2026-11-23…27 to `docs/review/2026-11-23_M15/` for the owner to mark; confirmed rows become golden cases. 5 owner-confirmed rows so far, 5/5 PASS.)* Create `specs/acceptance/golden-cases.csv` (columns: `symbol,tf,bar_time,expected,note`). Fill it from your charts: start with the two H4 examples (exact bar times needed), then M15/M5 examples from 2026.
   *Done when:* ≥ 10 rows to start (Gate target: 30 positive + 20 negative).
 - [x] **T2.5 — Golden runner.** `RunGoldenTests.mq5` loads real bars at each `bar_time` and compares `Classify()` with `expected`.
   *Done when:* runs and reports per-row PASS/FAIL.

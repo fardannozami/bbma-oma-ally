@@ -116,8 +116,8 @@ void OnStart()
          continue;
       n++;
       BarClass bc = Classify(b, bars[i - 1]);
-      bc.rejLow = false;                              // M15 review covers CSAK / CSM only
-      bc.rejHigh = false;
+      bc.touchLow = false;                            // M15 review covers CSAK / CSM only
+      bc.touchHigh = false;
       string flags = BarClassToString(bc);
       FileWriteString(fh, StringFormat("%s,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%s,\r\n",
                       TimeToString(b.time, TIME_DATE | TIME_MINUTES), b.o, b.h, b.l, b.c,
