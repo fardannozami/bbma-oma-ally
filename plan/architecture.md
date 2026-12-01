@@ -183,6 +183,7 @@ Events: every `BarClass` with a true flag, every engine event, every gate decisi
 
 | Level | Tool | What it checks |
 |---|---|---|
+| Indicator values | `Scripts/TestIndicatorSet.mq5` | `IndicatorSet` values vs. BB/LWMA/EMA recalculated from raw prices |
 | Pattern unit tests | `Scripts/TestPatterns.mq5` | Hand-made `BarData` → expected `BarClass` (every glossary rule, including the G3/G4 edge cases) |
 | Engine unit tests | `Scripts/TestReentryEngine.mq5` | Hand-made `BarClass` sequences → expected events; one test per AC-01…AC-18 |
 | Golden cases | `Scripts/RunGoldenTests.mq5` | Real bars from `specs/acceptance/golden-cases.csv` → expected classification/signal (T2, T3) |
@@ -190,7 +191,9 @@ Events: every `BarClass` with a true flag, every engine event, every gate decisi
 | Visual | `BBMA_Signals.mq5` | Manual comparison with charts (T1) |
 | System | Strategy Tester, real ticks, 2026-01-01 → 2026-11-30 | Every trade explainable from the log (Gate §7.4) |
 
-Each test script prints `PASS`/`FAIL` per case and a summary line; exit status is the summary.
+Each test script prints `PASS`/`FAIL` per case and a summary line. `./build.sh run <Script> [Period]`
+starts MT5 (demo account) with a startup config, runs the script on XAUUSD, shuts MT5 down, and prints
+the script's log lines, so tests can run from the command line.
 
 ## 11. Build & Repo Layout
 
