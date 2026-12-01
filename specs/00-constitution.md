@@ -69,11 +69,12 @@ the log, that counts as a defect.
 ## 4. Risk & Safety Principles
 
 - **R1** — Every order goes out with a stop loss. No order is ever sent without one.
-- **R2** — Lot size mode (input): (a) **risk % of equity** using the SL distance [default], or (b) fixed lot.
+- **R2** — Lot size: **risk % of equity** using the SL distance [default], or a fixed lot when `InpFixedLot > 0`.
 - **R2a** — SL/TP mode (input): (a) fixed SL/TP distance, or (b) pattern-based SL/TP. **v1 implements (a) only**;
   (b) is out of scope until it is defined in a spec.
-  Fixed distances are given as a **price distance** (e.g., `SL = 5.00` = $5.00 of XAUUSD price), never in
-  pips or points, so the meaning is the same on every broker regardless of digits. All distances are inputs (P6).
+  SL/TP inputs are in **pips**, with a fixed pip size `PIP_SIZE = 0.10` price (glossary §1). The pip size is
+  a constant, never taken from the broker's digits, so 100 pips means the same distance (10.00) on every
+  broker. All distances are inputs (P6).
 - **R3** — Maximum one open position per symbol per magic number in v1.
 - **R4** — Before every order, the EA checks the spread limit, margin, broker stop levels, and lot step and min/max. If a check fails, the EA skips the trade and logs why. It never forces the order through.
 - **R5** — The EA uses a unique magic number and touches only its own positions.
@@ -131,7 +132,7 @@ Only after this gate passes may a new setup spec (e.g., Extreme) be started.
 | ID | Question | Answer |
 |---|---|---|
 | D1 | Risk % per trade (default)? | **1.0%** of equity |
-| D2 | Max spread allowed? | **1** price distance (XAUUSD) |
+| D2 | Max spread allowed? | **10 pips** (= 1.00 price on XAUUSD) |
 | D3 | Trading sessions / time filter, or 24h? | **24h**, avoid high-impact news (window: see D8/D9) |
 | D4 | Primary symbols for testing? | **XAUUSD** |
 | D5 | Backtest period for the Verification Gate? | **2026-01-01 → 2026-11-30** (end date fixed so results are reproducible, P2) |
@@ -148,4 +149,7 @@ Only after this gate passes may a new setup spec (e.g., Extreme) be started.
 | 1.0.0 | 2026-12-01 | (Draft edit) Symbol fixed to XAUUSD; R2 split into lot mode (R2) and SL/TP mode (R2a); fixed SL/TP as price distance. |
 | 1.0.0 | 2026-12-01 | (Draft edit) D1–D7 answered; CSAK/CSM allowed as building blocks for Reentry; news filter added to scope; D8–D9 opened. |
 | 1.0.0 | 2026-12-01 | (Draft edit) D2 changed by owner to 1.00; v1 uses fixed SL/TP only (R2a). |
+| 1.0.0 | 2026-12-01 | (Draft edit) Inputs simplified to 9 (see `05-inputs.md`); R2 lot mode now set by `InpFixedLot`. |
+| 1.0.0 | 2026-12-01 | (Draft edit) SL/TP inputs changed to pips (`PIP_SIZE = 0.10`); spread stays a price distance. |
+| 1.0.0 | 2026-12-01 | (Draft edit) Max spread also in pips (`InpMaxSpreadPips = 10`). |
 | 1.0.0 | 2026-12-01 | (Draft edit) D8 = ±10 min news window; D9 = CSV news data. All open decisions answered. |

@@ -16,9 +16,9 @@
 | `O[i]`, `H[i]`, `L[i]`, `C[i]` | Open, High, Low, Close of bar `i` |
 | Bullish bar | `C[i] > O[i]` |
 | Bearish bar | `C[i] < O[i]` |
-| Price distance | An absolute difference in quote price (e.g., `1.00` on XAUUSD = $1.00). Used for SL, TP, and spread (Constitution R2a, D2) |
-| Pip (XAUUSD, owner's convention) | `0.10` price distance. So 100 pips = `10.00` (e.g., 4310 → 4320). Pips are only used in conversation; every input is a price distance |
-| Spread | `Ask − Bid` at the moment of the order check, as a price distance |
+| Price distance | An absolute difference in quote price (e.g., `1.00` on XAUUSD = $1.00). Used internally; inputs are in pips |
+| Pip (`PIP_SIZE`) | Fixed constant `0.10` price distance (owner's convention for XAUUSD). 100 pips = `10.00` (e.g., 4310 → 4320). Used for the SL, TP, and spread inputs (Constitution R2a, D2). Never derived from broker digits |
+| Spread | `Ask − Bid` at the moment of the order check. Compared in pips: `(Ask − Bid) / PIP_SIZE` |
 
 ## 2. Indicators
 

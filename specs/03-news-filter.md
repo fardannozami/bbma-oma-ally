@@ -10,9 +10,9 @@
 ## 1. Rules
 
 - **NEWS-EVT-1** — A **news event** is an economic calendar event with **high importance**
-  (`CALENDAR_IMPORTANCE_HIGH`) for a currency in `InpNewsCurrencies` (default `USD`).
+  (`CALENDAR_IMPORTANCE_HIGH`) for **USD** (`NEWS_CURRENCY`).
 - **NEWS-WIN-1** — The **blocked window** for an event at time `T` is
-  `[T − InpNewsBeforeMin, T + InpNewsAfterMin]`, inclusive (default **±10 minutes**).
+  `[T − InpNewsMinutes, T + InpNewsMinutes]`, inclusive (default **±10 minutes**).
 - **NEWS-BLK-1** — The EA sends **no new order** while the current server time is inside any blocked window.
   A blocked entry follows RE-ENT-3: it is logged and the pending Reentry stays active.
 - **NEWS-BLK-2** — The filter blocks **new entries only**. Open positions are not closed or changed
@@ -22,10 +22,8 @@
 
 ## 2. Data Source
 
-- **NEWS-SRC-1** — `InpNewsSource`:
-  - `NEWS_AUTO` (default): use the MQL5 Economic Calendar live, and the CSV file in the Strategy Tester.
-  - `NEWS_CSV`: always use the CSV file (live too, for identical behavior to the backtest).
-  - `NEWS_CALENDAR`: always use the MQL5 Economic Calendar (not usable in the tester).
+- **NEWS-SRC-1** — Live trading uses the MQL5 Economic Calendar. The Strategy Tester uses the CSV file
+  (§3), because the calendar does not work there. This is fixed, not an input.
 - **NEWS-SRC-2** — If the news source cannot be loaded (missing file, bad format, calendar error) the EA
   **refuses to trade** and logs an error. It never silently trades without the filter. If
   `InpNewsFilter = false`, no source is needed.

@@ -64,21 +64,27 @@ Only M5 bars that **open at or after `pending_time`** are considered.
   **CSAK_BUY**. A CSM_BUY on M5 does **not** confirm.
 - **RE-CONF-2** — The pending Reentry **fails** (cancelled, logged) when either:
   1. the M15 context ends (RE-CTX-3), or
-  2. `opp_csm_count` reaches `InpOppCsmCancel` (default **2**): each M5 bar that closes as
+  2. `opp_csm_count` reaches `OPP_CSM_CANCEL` (fixed **2**): each M5 bar that closes as
      **CSM_SELL** adds 1. The bars do not need to be consecutive. *(Decision RE-D2)*
 - **RE-CONF-3** — There is **no time limit** on confirmation apart from RE-CONF-2.
 - **RE-ENT-1** — On confirmation, open a **BUY market order at the open of the next M5 bar**
   (first tick after the confirming bar closes).
 - **RE-ENT-2** — One trade per Reentry: after an order is sent, the pending Reentry is cleared.
-- **RE-ENT-3** — If the order is blocked (position already open (R3), news window, spread > `InpMaxSpread`,
+- **RE-ENT-3** — If the order is blocked (position already open (R3), news window, spread > `InpMaxSpreadPips`,
   or any R4 check), the EA skips it, logs the reason, and the **pending Reentry stays active**, so a
   later M5 CSAK_BUY can still confirm it. *(Decision RE-D3)*
+- **RE-ENT-4** — An order is only sent for a confirmation on the **most recent** closed M5 bar. A
+  confirmation found late (e.g. while catching up after a disconnect) is logged as stale and handled
+  like RE-ENT-3: no order, pending stays. *(Decision RE-D12)*
+- **RE-ORD-1** — When an M15 bar and an M5 bar close at the same time, the **M15 bar is processed
+  first**. So an opposite M15 CSAK/CSM cancels the pending Reentry before that M5 bar can confirm it,
+  and a new M15 Reentry only looks at M5 bars that open from its close time on. *(Decision RE-D13)*
 
 ## 6. Rules — Trade Management
 
-- **RE-TM-1** — SL = entry − `InpSLDistance` (default **10.00**, i.e. 100 pips). TP = entry + `InpTPDistance`
-  (default **20.00**, i.e. 200 pips). Sell is mirrored.
-- **RE-TM-2** — Lot size from `InpLotMode` (default risk **1%** of equity over the SL distance; Constitution R2).
+- **RE-TM-1** — SL = entry − `InpSLPips × PIP_SIZE` (default **100 pips** = 10.00). TP = entry + `InpTPPips × PIP_SIZE`
+  (default **200 pips** = 20.00). Sell is mirrored.
+- **RE-TM-2** — Lot size: risk `InpRiskPercent` (default **1%**) of equity over the SL distance, or `InpFixedLot` when > 0 (Constitution R2).
 - **RE-TM-3** — In v1 a position exits **only** by SL or TP. No breakeven, trailing, or close on opposite
   signal. *(Decision RE-D6)*
 
@@ -103,7 +109,7 @@ Each AC becomes one or more golden cases (Constitution T2). Times are filled in 
 | AC-13 | Pending REENTRY_BUY | 2nd M5 CSM_SELL (non-consecutive) | Pending cancelled; BUY context continues | RE-CONF-2 |
 | AC-14 | Pending REENTRY_BUY, 1 M5 CSM_SELL | M5 CSAK_BUY | Order sent | RE-CONF-2 |
 | AC-15 | Pending REENTRY_BUY, position already open | M5 CSAK_BUY | No order, logged; pending stays | RE-ENT-3 |
-| AC-16 | Pending REENTRY_BUY, spread > 1.00 | M5 CSAK_BUY | No order, logged; pending stays | RE-ENT-3 |
+| AC-16 | Pending REENTRY_BUY, spread > 10 pips (1.00) | M5 CSAK_BUY | No order, logged; pending stays | RE-ENT-3 |
 | AC-17 | Order sent from a Reentry | Another M5 CSAK_BUY | No 2nd order from the same Reentry | RE-ENT-2 |
 | AC-18 | All sell-side mirrors of AC-01…AC-17 | | | all |
 
@@ -139,4 +145,6 @@ What the examples confirm:
 | RE-D8 | No time limit for context or confirmation; only invalidation rules end them | Owner |
 | RE-D9 | M5 confirmation requires CSAK; CSM does not count | Owner |
 | RE-D10 | Entry at the next M5 bar open after the confirming CSAK closes | Owner |
-| RE-D11 | Fixed SL 10.00 / TP 20.00 price distance by default | Owner |
+| RE-D11 | Fixed SL 100 pips / TP 200 pips by default (pip = 0.10) | Owner |
+| RE-D12 | Late (stale) confirmation does not trade; pending stays | **Proposed (from plan), confirm** |
+| RE-D13 | Same close time: M15 before M5 | **Proposed (from plan), confirm** |
