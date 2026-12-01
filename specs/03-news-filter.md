@@ -68,6 +68,6 @@
 |---|---|---|
 | NW-D1 | Window ±10 min, inclusive | Owner (D8) + inclusive **proposed** |
 | NW-D2 | CSV for backtesting | Owner (D9) |
-| NW-D3 | Only USD high-impact events by default (gold reacts mainly to USD news) | **Proposed, confirm** |
+| NW-D3 | Only USD high-impact events by default (gold reacts mainly to USD news) | Owner |
 | NW-D4 | CSV times in broker server time, exported from the same broker | **Proposed** |
 | NW-D5 | Missing news data blocks trading (fail-safe) | **Proposed** |

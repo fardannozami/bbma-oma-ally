@@ -48,17 +48,20 @@ Helper values:
 
 > Source: "BREAK MA5/10 HIGH AND BREAK MID BB" (buy) / "BREAK MA5/10 LOW AND BREAK MID BB" (sell)
 
+Helper state (the breaks do **not** have to happen in one candle, G3):
+- `ABOVE[i]` = `C[i] > MAH_top[i]` **and** `C[i] > BB_Mid[i]`
+- `BELOW[i]` = `C[i] < MAL_bot[i]` **and** `C[i] < BB_Mid[i]`
+
 **CSAK_BUY on bar i** when all of these are true:
-1. `C[i] > MAH_top[i]`: closes above both MA5 High and MA10 High
-2. `C[i] > BB_Mid[i]`: closes above Mid BB
-3. `O[i] < BB_Mid[i]`: the bar crosses Mid BB, so it opened below it *(Q3, still unconfirmed)*
-4. `C[i] <= BB_Top[i]`: does not close above Top BB (otherwise the bar is a CSM)
+1. `ABOVE[i]`: closes above MA5 High, MA10 High, and Mid BB
+2. `not ABOVE[i-1]`: bar `i` is the **first** bar that completes all the breaks. They may have happened
+   over several candles (e.g. one candle breaks the MAs, a later one breaks Mid BB) *(G3, Q8)*
+3. `C[i] <= BB_Top[i]`: does not close above Top BB (otherwise the bar is a CSM)
 
 **CSAK_SELL on bar i** is the mirror image:
-1. `C[i] < MAL_bot[i]`
-2. `C[i] < BB_Mid[i]`
-3. `O[i] > BB_Mid[i]`
-4. `C[i] >= BB_Low[i]`
+1. `BELOW[i]`
+2. `not BELOW[i-1]`
+3. `C[i] >= BB_Low[i]`
 
 ### 3.2 CSM (Candle Sukses Momentum)
 
@@ -95,7 +98,7 @@ Patterns that combine these blocks (Reentry M15 + M5 confirmation) are defined i
 |---|---|---|
 | G1 | "Break" means the bar **closes** beyond the line. A wick alone is not a break | Owner, Q1 |
 | G2 | CSAK must close beyond **all** of MA5, MA10, and Mid BB | Owner, Q2 |
-| G3 | CSAK must cross Mid BB within the same bar (open on one side, close on the other) | **Default, Q3 not yet answered** |
+| G3 | CSAK does **not** need to cross Mid BB within one candle. The breaks may happen across several candles; the CSAK is the first bar that closes beyond all of them | Owner (Q3) + "first bar" **proposed, Q8** |
 | G4 | A bar that meets both CSAK and CSM conditions is a CSM | Owner, Q4 |
 | G5 | The CSM sell rule uses the **Lower** BB (the source text said "upper", which was a typo) | Owner, Q5 |
 | G6 | EMA50 uses close price and has no role in v1 | Owner, Q6 |
@@ -105,4 +108,4 @@ Patterns that combine these blocks (Reentry M15 + M5 confirmation) are defined i
 
 | ID | Question | Default used until answered |
 |---|---|---|
-| Q3 | Must CSAK cross Mid BB within the bar (open on the other side), or is closing beyond Mid BB enough even if the bar opened on the same side? | Must cross within the bar (G3) |
+| Q8 | Is only the **first** candle that closes beyond MA5/10 + Mid BB a CSAK, or is **every** candle that stays there a CSAK? (If every candle counts, a trend of 10 candles = 10 CSAKs, and each one restarts the M15 context and resets the Reentry count, RE-CTX-2.) | First candle only |

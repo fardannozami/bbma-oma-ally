@@ -111,12 +111,12 @@ Each AC becomes one or more golden cases (Constitution T2). Times are filled in 
 
 | ID | Decision | Source |
 |---|---|---|
-| RE-D1 | The M15 context ends on an opposite **CSAK or CSM**. The owner said "CSAK lawan arah"; CSM is included because by G4 a stronger opposite bar is classified as CSM, not CSAK | Owner + **proposed, confirm** |
-| RE-D2 | The 2 opposite M5 CSM bars **do not need to be consecutive**, and they cancel only the pending Reentry, **not** the M15 context | **Proposed, confirm** |
-| RE-D3 | A blocked entry (position open, news, spread) keeps the pending Reentry active | **Proposed, confirm** |
-| RE-D4 | A new same-direction CSAK/CSM on M15 restarts the context and resets `reentry_count` | **Proposed, confirm** |
-| RE-D5 | A newer Reentry replaces an older pending one | **Proposed** |
-| RE-D6 | Exit only by SL/TP in v1 | **Proposed, confirm** |
+| RE-D1 | The M15 context ends on an opposite **CSAK or CSM** | Owner |
+| RE-D2 | The 2 opposite M5 CSM bars **do not need to be consecutive**, and they cancel only the pending Reentry, **not** the M15 context | Owner |
+| RE-D3 | A blocked entry (position open, news, spread) keeps the pending Reentry active | Owner |
+| RE-D4 | A new same-direction CSAK/CSM on M15 restarts the context and resets `reentry_count` | Owner |
+| RE-D5 | A newer Reentry replaces an older pending one | Owner |
+| RE-D6 | Exit only by SL/TP in v1 | Owner |
 | RE-D7 | Max Reentry is an input; `0` = unlimited (default) | Owner |
 | RE-D8 | No time limit for context or confirmation; only invalidation rules end them | Owner |
 | RE-D9 | M5 confirmation requires CSAK; CSM does not count | Owner |
