@@ -31,7 +31,6 @@ The EA rejects invalid values in `OnInit` and logs why: `InpRiskPercent` outside
 | MA High/Low | LWMA 5 and 10 on High and Low | Glossary §2 |
 | EMA | 50, close | Glossary §2 |
 | `PIP_SIZE` | `0.10` price distance | Glossary §1 |
-| `OPP_CSM_CANCEL` | `2` opposite M5 CSM bars cancel a pending Reentry | RE-CONF-2 |
 | `NEWS_CURRENCY` | `USD` | NEWS-EVT-1 |
 | News source | Economic Calendar live, CSV file in the Strategy Tester | NEWS-SRC-1 |
 | `NEWS_FILE` | `BBMA_news.csv` (Common\Files) | NEWS-CSV-1 |

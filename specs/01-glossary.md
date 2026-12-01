@@ -103,6 +103,8 @@ Patterns that combine these blocks (Reentry M15 + M5 confirmation) are defined i
 | G5 | The CSM sell rule uses the **Lower** BB (the source text said "upper", which was a typo) | Owner, Q5 |
 | G6 | EMA50 uses close price and has no role in v1 | Owner, Q6 |
 | G7 | Rejection: the wick touches the outer MA line; the close returns inside | Owner, Q7 |
+| G8 | **No candle-colour rule.** A bar's colour (close vs open) is not part of CSAK, CSM, or Rejection | Owner (kept glossary rules over the old engine) |
+| G9 | **Every** bar that meets the CSM conditions is a CSM (not only the first bar outside the BB) | Owner (kept glossary rules over the old engine) |
 
 ## 5. Open Questions
 

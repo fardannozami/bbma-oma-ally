@@ -164,7 +164,7 @@ The M15 context has no time limit (RE-CTX-4), so the engine state depends on his
 One CSV row per event, in `FILE_COMMON` (so tester agents and live write to a known place):
 
 ```
-time,tf,event,dir,reentry_time,ctx_start,entry_count,opp_csm_count,
+time,tf,event,dir,reentry_time,ctx_start,entry_count,
 o,h,l,c,bb_top,bb_mid,bb_low,ma5h,ma10h,ma5l,ma10l,ema50,decision,reason,ticket,lot,sl,tp
 ```
 

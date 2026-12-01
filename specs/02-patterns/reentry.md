@@ -3,7 +3,7 @@
 > Uses the building blocks in `01-glossary.md` §3. All bars are closed bars (Constitution P3).
 > Rule IDs (e.g. `RE-CTX-1`) are what code comments reference (Constitution §5).
 
-**Version:** 0.2.0 (Draft)
+**Version:** 0.3.0 (Draft)
 **Date:** 2026-12-01
 
 ---
@@ -44,7 +44,6 @@ The EA keeps one **context** and at most one **pending Reentry**:
 | `entry_count` | Number of positions **successfully opened** in the current context |
 | `pending` | The Reentry waiting for M5 confirmation (or none) |
 | `pending_time` | Close time of the M15 Reentry bar (= its open time + 15 min) |
-| `opp_csm_count` | Number of opposite-direction M5 CSM bars since `pending_time` |
 
 State must be rebuilt from history on restart (Constitution R6), by replaying closed M15/M5 bars and
 matching this EA's deals to their context (see plan §5).
@@ -73,10 +72,8 @@ matching this EA's deals to their context (see plan §5).
      "max entries reached" and ignored.
   6. **No position** of this EA is open when bar `j` closes. A rejection while a position is open is
      logged and ignored; after SL/TP a **new** rejection is needed. *(Decision RE-D14)*
-- **RE-SIG-2** — On REENTRY_BUY: set `pending = REENTRY_BUY`, `pending_time = close time of bar j`,
-  `opp_csm_count = 0`.
-- **RE-SIG-3** — A new REENTRY_BUY while one is already pending replaces it (fresh `pending_time`,
-  `opp_csm_count = 0`). *(Decision RE-D5)*
+- **RE-SIG-2** — On REENTRY_BUY: set `pending = REENTRY_BUY`, `pending_time = close time of bar j`.
+- **RE-SIG-3** — A new REENTRY_BUY while one is already pending replaces it (fresh `pending_time`). *(Decision RE-D5)*
 - **RE-SIG-4** — Reentry **signals are not counted**. Only successfully opened positions count
   toward `InpMaxReentry` (RE-ENT-2). *(Decision RE-D7)*
 
@@ -86,11 +83,8 @@ Only M5 bars that **open at or after `pending_time`** are considered.
 
 - **RE-CONF-1** — The pending REENTRY_BUY is **confirmed** by the first such M5 bar that closes as
   **CSAK_BUY**. A CSM_BUY on M5 does **not** confirm.
-- **RE-CONF-2** — The pending Reentry **fails** (cancelled, logged) when either:
-  1. the M15 context ends (RE-CTX-3), or
-  2. `opp_csm_count` reaches `OPP_CSM_CANCEL` (fixed **2**): each M5 bar that closes as
-     **CSM_SELL** adds 1. The bars do not need to be consecutive. This cancels only the pending
-     Reentry, not the M15 context. *(Decision RE-D2)*
+- **RE-CONF-2** — The pending Reentry is cancelled **only** by the M15 context (RE-CTX-1, RE-CTX-2,
+  RE-CTX-3). Signals on M5 (e.g. M5 CSM_SELL) **never** cancel it. *(Decision RE-D2)*
 - **RE-CONF-3** — There is **no time limit** on confirmation apart from RE-CONF-2.
 - **RE-ENT-1** — On confirmation, open a **BUY market order at the open of the next M5 bar**
   (first tick after the confirming bar closes).
@@ -135,8 +129,8 @@ Each AC becomes one or more golden cases (Constitution T2). Times are filled in 
 | AC-10 | Pending REENTRY_BUY | M5 CSAK_BUY bar opened **before** `pending_time` | No order | §5 |
 | AC-11 | Pending REENTRY_BUY | M15 closes CSAK_SELL | Pending and BUY context cancelled, SELL context starts | RE-CTX-3, RE-CONF-2 |
 | AC-12 | Pending REENTRY_BUY | M15 closes CSM_SELL | Pending and BUY context cancelled, SELL context starts | RE-CTX-3 |
-| AC-13 | Pending REENTRY_BUY | 2nd M5 CSM_SELL (non-consecutive) | Pending cancelled; BUY context continues | RE-CONF-2 |
-| AC-14 | Pending REENTRY_BUY, 1 M5 CSM_SELL | M5 CSAK_BUY | Order sent | RE-CONF-2 |
+| AC-13 | Pending REENTRY_BUY | M5 bars close CSM_SELL (any number) | Pending stays | RE-CONF-2 |
+| AC-14 | Pending REENTRY_BUY, 3 M5 CSM_SELL since `pending_time` | M5 CSAK_BUY | Order sent | RE-CONF-2 |
 | AC-15 | BUY context, position open | M15 bar closes REJECT_LOW | No pending, logged "position open" | RE-SIG-1.6 |
 | AC-16 | Pending REENTRY_BUY, spread > 10 pips (1.00) | M5 CSAK_BUY | No order, logged; pending stays; `entry_count` unchanged | RE-ENT-3 |
 | AC-17 | Order opened from a Reentry | Another M5 CSAK_BUY | No 2nd order from the same Reentry | RE-ENT-2 |
@@ -170,7 +164,7 @@ What the examples confirm:
 | ID | Decision | Source |
 |---|---|---|
 | RE-D1 | The M15 context ends on an opposite **CSAK or CSM** | Owner |
-| RE-D2 | The 2 opposite M5 CSM bars **do not need to be consecutive**, and they cancel only the pending Reentry, **not** the M15 context | Owner |
+| RE-D2 | **No M5 cancellation.** The earlier "2 opposite M5 CSM" rule is removed; only the M15 context cancels a Reentry | Owner (replaces earlier RE-D2) |
 | RE-D3 | A blocked entry (position open, news, spread) keeps the pending Reentry active | Owner |
 | RE-D4 | A new same-direction CSAK/CSM on M15 restarts the context and resets `entry_count` | Owner |
 | RE-D5 | A newer Reentry replaces an older pending one | Owner |
@@ -182,4 +176,4 @@ What the examples confirm:
 | RE-D11 | Fixed SL 100 pips / TP 200 pips by default (pip = 0.10) | Owner |
 | RE-D12 | Late (stale) confirmation does not trade; pending stays | Owner |
 | RE-D13 | Same close time: M15 before M5 | Owner |
-| RE-D14 | A rejection while a position is open is ignored; after SL/TP the next entry needs a new rejection (owner's flow: "price touches MA5/MA10 again") | Owner flow + **proposed, confirm** |
+| RE-D14 | A rejection while a position is open is ignored; after SL/TP the next entry needs a new touch of MA5/MA10 ("Harga menyentuh MA5/MA10 High lagi") | Owner |
